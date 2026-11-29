@@ -19,7 +19,8 @@
 | A / D | Move left / right |
 | W | Climb up a wall |
 | S | Climb down a wall |
-| Space | Jump or jump away from a wall |
+| Space | Jump. At the base of a wall, press Space to jump; then use W/S to climb. In midair against a wall, Space performs a wall jump. |
+| E | Grab or release the nearby horizontal rope. Use A/D to move along it; press E, S, or Space to let go. |
 
 ## Objective
 
