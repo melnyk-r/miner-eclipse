@@ -16,9 +16,9 @@
 
 | Key | Action |
 | --- | --- |
-| ← / → | Move left / right |
-| ↑ | Climb up a wall |
-| ↓ | Climb down a wall |
+| A / D | Move left / right |
+| W | Climb up a wall |
+| S | Climb down a wall |
 | Space | Jump or jump away from a wall |
 
 ## Objective

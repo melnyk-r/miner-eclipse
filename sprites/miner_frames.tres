@@ -11,6 +11,10 @@
 [ext_resource type="Texture2D" uid="uid://bqbo70r4jllx3" path="res://sprites/miner_climb_6.png" id="climb_6"]
 [ext_resource type="Texture2D" uid="uid://wfcennk0gdyn" path="res://sprites/miner_climb_7.png" id="climb_7"]
 [ext_resource type="Texture2D" uid="uid://clglfx45lprii" path="res://sprites/miner_climb_8.png" id="climb_8"]
+[ext_resource type="Texture2D" uid="uid://jj0jp16ghmhy" path="res://sprites/hor_climb_1.png" id="horizontal_climb_1"]
+[ext_resource type="Texture2D" uid="uid://btm5bp3wnwxtg" path="res://sprites/hor_climb_2.png" id="horizontal_climb_2"]
+[ext_resource type="Texture2D" uid="uid://bqbrad20lap21" path="res://sprites/hor_climb_3.png" id="horizontal_climb_3"]
+[ext_resource type="Texture2D" uid="uid://cd5x01y7ruyrx" path="res://sprites/hor_climb_4.png" id="horizontal_climb_4"]
 [ext_resource type="Texture2D" uid="uid://c6g0labql4m2a" path="res://sprites/jumping.png" id="jump_sheet"]
 [ext_resource type="Texture2D" uid="uid://c02ut4vijtxme" path="res://sprites/miner_idle.png" id="miner_idle_run_frame"]
 
@@ -60,6 +64,23 @@ animations = [{
 "loop": 1,
 "name": &"climb",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("horizontal_climb_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("horizontal_climb_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("horizontal_climb_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("horizontal_climb_4")
+}],
+"loop": 1,
+"name": &"horizontal_climb",
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,

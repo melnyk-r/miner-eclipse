@@ -2,22 +2,22 @@
 
 [ext_resource type="Script" uid="uid://b8rstmaw41oh8" path="res://scenes/player.gd" id="1_3vyb7"]
 [ext_resource type="SpriteFrames" uid="uid://0tvdex8ydf08" path="res://sprites/miner_frames.tres" id="2_frames"]
-[ext_resource type="AudioStreamWAV" path="res://audio/run_loop.wav" id="3_run_sfx"]
-[ext_resource type="AudioStreamWAV" path="res://audio/land.wav" id="4_land_sfx"]
-[ext_resource type="AudioStreamWAV" path="res://audio/climb_loop.wav" id="5_climb_sfx"]
-[ext_resource type="AudioStreamWAV" path="res://audio/damage.wav" id="6_damage_sfx"]
-[ext_resource type="AudioStreamWAV" path="res://audio/crystal.wav" id="7_crystal_sfx"]
-[ext_resource type="AudioStreamWAV" path="res://audio/level_complete.wav" id="8_complete_sfx"]
+[ext_resource type="AudioStream" path="res://audio/rustling-jeans-when-running-moving_2sec.mp3" id="3_run_sfx"]
+[ext_resource type="AudioStream" uid="uid://doo4qk2d7xyu4" path="res://audio/land.wav" id="4_land_sfx"]
+[ext_resource type="AudioStream" path="res://audio/a-sharp-swish-of-cloth.mp3" id="5_climb_sfx"]
+[ext_resource type="AudioStream" uid="uid://bdnrdh6phi6g2" path="res://audio/damage.wav" id="6_damage_sfx"]
+[ext_resource type="AudioStream" path="res://audio/crystal_bell.mp3" id="7_crystal_sfx"]
+[ext_resource type="AudioStream" uid="uid://v1jheyxynrc2" path="res://audio/level_complete.wav" id="8_complete_sfx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cnefl"]
-size = Vector2(31, 83)
+size = Vector2(46, 109)
 
 [node name="Player" type="CharacterBody2D" unique_id=1296623671]
 script = ExtResource("1_3vyb7")
 health_bar_path = NodePath("HealthBar")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=655010968]
-position = Vector2(0.5, -46.5)
+position = Vector2(8, -54.5)
 shape = SubResource("RectangleShape2D_cnefl")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=487253920]
@@ -28,50 +28,53 @@ offset_right = 16.0
 offset_bottom = 24.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=125478001]
-position = Vector2(7, -65)
-scale = Vector2(0.25, 0.25)
+position = Vector2(12, -68.875)
+scale = Vector2(0.26818183, 0.25950003)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 autoplay = "idle"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1348757073]
-offset = Vector2(593.5, -500)
-zoom = Vector2(0.5, 0.5)
-limit_left = -640
-limit_right = 3940
-limit_enabled = true
+offset = Vector2(550, -250)
+zoom = Vector2(0.7, 0.7)
+limit_left = -644
+limit_top = -9999997
+limit_right = 3936
+limit_bottom = 10000003
 position_smoothing_enabled = true
 position_smoothing_speed = 7.0
 
 [node name="HealthBar" type="ProgressBar" parent="." unique_id=377155235]
-offset_left = -499.0
-offset_top = -1017.0
-offset_right = -109.0
-offset_bottom = -956.0
+offset_left = -49.0
+offset_top = -150.0
+offset_right = 301.0
+offset_bottom = -123.0
+scale = Vector2(0.3, 0.3)
 step = 5.0
 value = 100.0
 metadata/_edit_use_anchors_ = true
 
-[node name="RunSfx" type="AudioStreamPlayer" parent="."]
+[node name="RunSfx" type="AudioStreamPlayer" parent="." unique_id=912439951]
 stream = ExtResource("3_run_sfx")
 volume_db = -18.0
 
-[node name="LandSfx" type="AudioStreamPlayer" parent="."]
+[node name="LandSfx" type="AudioStreamPlayer" parent="." unique_id=345051974]
 stream = ExtResource("4_land_sfx")
 volume_db = -8.0
 
-[node name="ClimbSfx" type="AudioStreamPlayer" parent="."]
+[node name="ClimbSfx" type="AudioStreamPlayer" parent="." unique_id=288483415]
 stream = ExtResource("5_climb_sfx")
 volume_db = -30.0
 
-[node name="DamageSfx" type="AudioStreamPlayer" parent="."]
+[node name="DamageSfx" type="AudioStreamPlayer" parent="." unique_id=314785336]
 stream = ExtResource("6_damage_sfx")
 volume_db = -8.0
 
-[node name="CrystalSfx" type="AudioStreamPlayer" parent="."]
+[node name="CrystalSfx" type="AudioStreamPlayer" parent="." unique_id=2066639455]
 stream = ExtResource("7_crystal_sfx")
-volume_db = -7.0
+volume_db = -16.54
+pitch_scale = 0.75
 
-[node name="CompleteSfx" type="AudioStreamPlayer" parent="."]
+[node name="CompleteSfx" type="AudioStreamPlayer" parent="." unique_id=670031349]
 stream = ExtResource("8_complete_sfx")
-volume_db = -8.0
+volume_db = -20.04

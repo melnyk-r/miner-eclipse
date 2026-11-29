@@ -1,5 +1,10 @@
 extends CharacterBody2D
 
+const HORIZONTAL_ROPE_HANG_OFFSET := 131.0
+const HORIZONTAL_ROPE_EDGE_MARGIN := 16.0
+const HORIZONTAL_ROPE_SPRITE_OFFSET := Vector2(0.0, 40.0)
+const HORIZONTAL_ROPE_KEY_SHADER = preload("res://scripts/horizontal_rope_key.gdshader")
+
 # Кристали
 var collected_crystals: int = 0
 
@@ -41,19 +46,57 @@ var is_jumping: bool = false
 var wall_climb_paused: bool = false
 var run_sfx_active: bool = false
 var climb_sfx_active: bool = false
+var horizontal_rope: StaticBody2D
+var horizontal_rope_shape: CollisionShape2D
+var horizontal_rope_material: ShaderMaterial
+var hanging_from_rope: bool = false
+var default_sprite_position: Vector2
 
 func _ready() -> void:
+	default_sprite_position = animated_sprite.position
+	_bind_movement_key("move_left", KEY_A)
+	_bind_movement_key("move_right", KEY_D)
+	_bind_movement_key("climb_up", KEY_W)
+	_bind_movement_key("climb_down", KEY_S)
+	_bind_movement_key("rope_grab", KEY_E)
+	horizontal_rope = get_tree().get_first_node_in_group("horizontal_rope") as StaticBody2D
+	if horizontal_rope:
+		horizontal_rope_shape = horizontal_rope.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		add_collision_exception_with(horizontal_rope)
+	horizontal_rope_material = ShaderMaterial.new()
+	horizontal_rope_material.shader = HORIZONTAL_ROPE_KEY_SHADER
 	current_health = max_health
 	run_sfx.finished.connect(_on_run_sfx_finished)
 	climb_sfx.finished.connect(_on_climb_sfx_finished)
 	update_health_bar()
 
+func _bind_movement_key(action_name: String, keycode: Key) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	for event in InputMap.action_get_events(action_name):
+		if event is InputEventKey and event.physical_keycode == keycode:
+			return
+	var key_event := InputEventKey.new()
+	key_event.physical_keycode = keycode
+	InputMap.action_add_event(action_name, key_event)
+
 func _physics_process(delta: float) -> void:
 	var landed_from_jump := is_jumping
-	var direction := Input.get_axis("ui_left", "ui_right")
-	var climbing_up_input := Input.is_action_pressed("ui_up")
-	var climbing_down_input := Input.is_action_pressed("ui_down")
+	var direction := Input.get_axis("move_left", "move_right")
+	var climbing_up_input := Input.is_action_pressed("climb_up")
+	var climbing_down_input := Input.is_action_pressed("climb_down")
+	var rope_button_pressed := Input.is_action_just_pressed("rope_grab")
+	if not hanging_from_rope and rope_button_pressed and _can_grab_horizontal_rope():
+		hanging_from_rope = true
+		global_position.y = _horizontal_rope_bounds().position.y + HORIZONTAL_ROPE_HANG_OFFSET
+		velocity = Vector2.ZERO
+		was_airborne = false
+		is_jumping = false
+	elif hanging_from_rope and (rope_button_pressed or climbing_down_input or Input.is_action_just_pressed("ui_accept")):
+		hanging_from_rope = false
+		velocity.y = jump_velocity * 0.65 if Input.is_action_just_pressed("ui_accept") else 0.0
 	var wall_at_start := is_on_wall()
+	var facing_wall_at_start := wall_at_start and _is_facing_wall()
 	var wall_jump_requested := wall_at_start and not is_on_floor() and Input.is_action_just_pressed("ui_accept") and not climbing_up_input and not climbing_down_input and (velocity.y > 0.0 or wall_climb_paused)
 	if not wall_at_start:
 		wall_climb_paused = false
@@ -61,18 +104,24 @@ func _physics_process(delta: float) -> void:
 		wall_climb_paused = false
 	elif direction != 0.0:
 		wall_climb_paused = true
-	var wall_stationary_input := wall_at_start and wall_climb_paused and not climbing_up_input and not climbing_down_input
+	var wall_stationary_input := facing_wall_at_start and wall_climb_paused and not climbing_up_input and not climbing_down_input
 
-	# 1. Фізика та відстеження падіння
-	if not is_on_floor():
+	# 1. Rope movement, wall climbing, and gravity
+	if hanging_from_rope:
+		var rope_bounds := _horizontal_rope_bounds()
+		global_position.y = rope_bounds.position.y + HORIZONTAL_ROPE_HANG_OFFSET
+		global_position.x = clampf(global_position.x, rope_bounds.position.x + HORIZONTAL_ROPE_EDGE_MARGIN, rope_bounds.end.x - HORIZONTAL_ROPE_EDGE_MARGIN)
+		velocity.x = direction * speed * 0.75
+		velocity.y = 0.0
+	elif not is_on_floor():
 		if wall_jump_requested:
 			velocity.x = get_wall_normal().x * speed * 1.8
 			velocity.y = jump_velocity
 			is_jumping = true
-		elif is_on_wall() and climbing_down_input:
+		elif facing_wall_at_start and climbing_down_input:
 			was_airborne = false
 			velocity.y = speed
-		elif is_on_wall() and climbing_up_input:
+		elif facing_wall_at_start and climbing_up_input:
 			was_airborne = false
 			velocity.y = -speed
 		elif wall_stationary_input:
@@ -99,7 +148,7 @@ func _physics_process(delta: float) -> void:
 				calculate_fall_damage(fall_distance)
 
 	# 2. Стрибок із землі
-	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+	if not hanging_from_rope and Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = jump_velocity
 		was_airborne = false
 		is_jumping = true
@@ -107,7 +156,10 @@ func _physics_process(delta: float) -> void:
 	# 3. Горизонтальний рух
 	if direction != 0.0:
 		animated_sprite.flip_h = direction < 0.0
-	if wall_stationary_input:
+	if hanging_from_rope:
+		velocity.x = direction * speed * 0.75
+		velocity.y = 0.0
+	elif wall_stationary_input:
 		velocity.x = 0.0
 	elif direction:
 		velocity.x = direction * speed * (1.2 if is_jumping else 1.0)
@@ -117,10 +169,21 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	var on_wall := is_on_wall()
-	var climbing_down := on_wall and climbing_down_input
-	var target_animation := "climb" if on_wall else ("jump" if is_jumping else ("idle" if is_on_floor() and is_zero_approx(velocity.x) else "run"))
+	var facing_wall := on_wall and _is_facing_wall()
+	var climbing_down := facing_wall and climbing_down_input
+	var target_animation := "horizontal_climb" if hanging_from_rope else ("climb" if facing_wall else ("jump" if is_jumping else ("idle" if is_on_floor() and is_zero_approx(velocity.x) else "run")))
 	if animated_sprite.animation != target_animation:
 		animated_sprite.play(target_animation)
+	if hanging_from_rope:
+		animated_sprite.material = horizontal_rope_material
+		if is_zero_approx(direction):
+			animated_sprite.pause()
+		else:
+			animated_sprite.speed_scale = 1.0
+			if not animated_sprite.is_playing():
+				animated_sprite.play("horizontal_climb")
+	else:
+		animated_sprite.material = null
 	if target_animation == "climb":
 		if wall_stationary_input and on_wall:
 			animated_sprite.set_frame_and_progress(0, 0.0)
@@ -131,17 +194,18 @@ func _physics_process(delta: float) -> void:
 				animated_sprite.play("climb")
 	else:
 		animated_sprite.speed_scale = -1.0 if climbing_down else 1.0
-	var animation_scale := 0.4125 if target_animation == "climb" else 0.375
+	var animation_scale := 0.35 if hanging_from_rope else (0.4125 if target_animation == "climb" else 0.375)
 	animated_sprite.scale = Vector2(animation_scale, animation_scale)
+	animated_sprite.position = default_sprite_position + (HORIZONTAL_ROPE_SPRITE_OFFSET if hanging_from_rope else Vector2.ZERO)
 
-	run_sfx_active = is_on_floor() and absf(velocity.x) > 1.0 and not on_wall
+	run_sfx_active = is_on_floor() and absf(velocity.x) > 1.0 and not on_wall and not hanging_from_rope
 	if run_sfx_active:
 		if not run_sfx.playing:
 			run_sfx.play()
 	elif run_sfx.playing:
 		run_sfx.stop()
 
-	climb_sfx_active = on_wall and (climbing_up_input or climbing_down_input)
+	climb_sfx_active = (on_wall and (climbing_up_input or climbing_down_input)) or (hanging_from_rope and not is_zero_approx(direction))
 	if climb_sfx_active:
 		if not climb_sfx.playing:
 			climb_sfx.play()
@@ -154,7 +218,31 @@ func _on_run_sfx_finished() -> void:
 
 func _on_climb_sfx_finished() -> void:
 	if climb_sfx_active:
+		await get_tree().create_timer(climb_sfx.stream.get_length() * 2.0).timeout
+	if climb_sfx_active:
 		climb_sfx.play()
+
+func _horizontal_rope_bounds() -> Rect2:
+	if horizontal_rope_shape == null or not horizontal_rope_shape.shape is RectangleShape2D:
+		return Rect2()
+	var rectangle := horizontal_rope_shape.shape as RectangleShape2D
+	var scaled_size := rectangle.size * horizontal_rope_shape.global_scale.abs()
+	return Rect2(horizontal_rope_shape.global_position - scaled_size * 0.5, scaled_size)
+
+func _can_grab_horizontal_rope() -> bool:
+	var rope_bounds := _horizontal_rope_bounds()
+	if rope_bounds.size.x <= 0.0:
+		return false
+	var within_rope_x := global_position.x >= rope_bounds.position.x - HORIZONTAL_ROPE_EDGE_MARGIN and global_position.x <= rope_bounds.end.x + HORIZONTAL_ROPE_EDGE_MARGIN
+	var hanging_y := rope_bounds.position.y + HORIZONTAL_ROPE_HANG_OFFSET
+	return within_rope_x and absf(global_position.y - hanging_y) <= 180.0
+
+func _is_facing_wall() -> bool:
+	var wall_normal_x := get_wall_normal().x
+	if is_zero_approx(wall_normal_x):
+		return false
+	var facing_direction := -1.0 if animated_sprite.flip_h else 1.0
+	return facing_direction == -signf(wall_normal_x)
 
 # Калькулятор шкоди від падіння
 func calculate_fall_damage(distance: float) -> void:
