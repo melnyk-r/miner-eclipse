@@ -75,7 +75,7 @@ anchor_bottom = 0.76
 offset_left = -145.0
 offset_top = -42.0
 offset_right = 145.0
-offset_bottom = 72.0
+offset_bottom = 134.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/separation = 12
@@ -110,6 +110,21 @@ theme_override_constants/outline_size = 2
 theme_override_colors/font_outline_color = Color(0.06, 0.075, 0.08, 1)
 text = "Control buttons"
 
+[node name="PlayStationButton" type="Button" parent="ButtonPanel"]
+custom_minimum_size = Vector2(290, 50)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.04, 0.1, 0.14, 1)
+theme_override_colors/font_hover_color = Color(0.04, 0.1, 0.14, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.94, 0.91, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("ButtonStoneNormal")
+theme_override_styles/hover = SubResource("ButtonStoneHover")
+theme_override_styles/pressed = SubResource("ButtonStonePressed")
+theme_override_styles/focus = SubResource("ButtonStoneHover")
+theme_override_constants/outline_size = 2
+theme_override_colors/font_outline_color = Color(0.06, 0.075, 0.08, 1)
+text = "PlayStation controller: OFF"
+
 [node name="ControlsPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 1
@@ -143,3 +158,4 @@ volume_db = -14.54
 
 [connection signal="pressed" from="ButtonPanel/PlayButton" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="ButtonPanel/ControlsButton" to="." method="_on_controls_pressed"]
+[connection signal="pressed" from="ButtonPanel/PlayStationButton" to="." method="_on_playstation_pressed"]

@@ -59,6 +59,8 @@ func _ready() -> void:
 	_bind_movement_key("climb_up", KEY_W)
 	_bind_movement_key("climb_down", KEY_S)
 	_bind_movement_key("rope_grab", KEY_E)
+	if _playstation_controls_enabled():
+		_bind_playstation_controls()
 	horizontal_rope = get_tree().get_first_node_in_group("horizontal_rope") as StaticBody2D
 	if horizontal_rope:
 		horizontal_rope_shape = horizontal_rope.get_node_or_null("CollisionShape2D") as CollisionShape2D
@@ -79,6 +81,35 @@ func _bind_movement_key(action_name: String, keycode: Key) -> void:
 	var key_event := InputEventKey.new()
 	key_event.physical_keycode = keycode
 	InputMap.action_add_event(action_name, key_event)
+
+func _playstation_controls_enabled() -> bool:
+	var settings := ConfigFile.new()
+	if settings.load("user://settings.cfg") != OK:
+		return false
+	return settings.get_value("controls", "playstation_enabled", false)
+
+func _bind_playstation_controls() -> void:
+	_bind_joy_button("ui_accept", JOY_BUTTON_A)
+	_bind_joy_button("rope_grab", JOY_BUTTON_Y)
+	_bind_joy_button("move_left", JOY_BUTTON_DPAD_LEFT)
+	_bind_joy_button("move_right", JOY_BUTTON_DPAD_RIGHT)
+	_bind_joy_button("climb_up", JOY_BUTTON_DPAD_UP)
+	_bind_joy_button("climb_down", JOY_BUTTON_DPAD_DOWN)
+	_bind_joy_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
+	_bind_joy_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
+	_bind_joy_axis("climb_up", JOY_AXIS_LEFT_Y, -1.0)
+	_bind_joy_axis("climb_down", JOY_AXIS_LEFT_Y, 1.0)
+
+func _bind_joy_button(action_name: String, button_index: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button_index
+	InputMap.action_add_event(action_name, event)
+
+func _bind_joy_axis(action_name: String, axis: JoyAxis, axis_value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = axis_value
+	InputMap.action_add_event(action_name, event)
 
 func _physics_process(delta: float) -> void:
 	var landed_from_jump := is_jumping

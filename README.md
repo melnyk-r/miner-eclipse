@@ -22,6 +22,18 @@
 | Space | Jump. At the base of a wall, press Space to jump; then use W/S to climb. In midair against a wall, Space performs a wall jump. |
 | E | Grab or release the nearby horizontal rope. Use A/D to move along it; press E, S, or Space to let go. |
 
+## PlayStation controller
+
+Turn on **PlayStation controller** in the title menu before starting the level. Connect a PlayStation controller to the computer; Godot detects it as a gamepad.
+
+| Controller | Action |
+| --- | --- |
+| Left stick or D-pad | Move and climb |
+| Cross (✕) | Jump / wall jump; release the rope |
+| Triangle (△) | Grab or release the nearby rope |
+
+The controller option is saved between runs. The gamepad button mapping follows Godot's standard controller layout; depending on your connection method, the OS may expose a PlayStation controller as a generic gamepad.
+
 ## Objective
 
 Collect all the crystals in the level. Watch your health: long falls cause damage, and healing plants restore health. The level-complete screen appears after the last crystal is collected.
