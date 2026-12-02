@@ -1,11 +1,12 @@
 [gd_scene format=3 uid="uid://0kca1deigrjn"]
 
 [ext_resource type="PackedScene" uid="uid://bsquwmberr2sn" path="res://scenes/player.tscn" id="1_nnsk1"]
+[ext_resource type="Texture2D" uid="uid://bqplehvwra2jd" path="res://sprites/1.1.png" id="2_2lf6f"]
 [ext_resource type="PackedScene" uid="uid://cdq7j1q7446fk" path="res://scenes/health_plant.tscn" id="2_4wyf3"]
-[ext_resource type="Texture2D" uid="uid://ca2v76lwa2ypt" path="res://sprites/far rocks.png" id="2_i7141"]
 [ext_resource type="Script" uid="uid://b2eqqwbjed0fe" path="res://scenes/death_zone.gd" id="2_rwgxs"]
-[ext_resource type="Texture2D" uid="uid://bq33to68jvl0c" path="res://sprites/closer rocks.png" id="3_4mrxx"]
-[ext_resource type="Texture2D" uid="uid://dlpajnkrwcfqc" path="res://sprites/sky.png" id="4_k0juu"]
+[ext_resource type="Texture2D" uid="uid://w1evc40h2l23" path="res://sprites/2.png" id="3_7iits"]
+[ext_resource type="Texture2D" uid="uid://cm0rjbl68xn6n" path="res://sprites/3.png" id="4_oo54l"]
+[ext_resource type="Texture2D" uid="uid://j2rhetg7yjj7" path="res://sprites/4.1.png" id="5_kpybi"]
 [ext_resource type="Texture2D" uid="uid://c1s6ro4j0u4lq" path="res://sprites/rock.png" id="6_i7141"]
 [ext_resource type="Texture2D" uid="uid://5e0aellxxdat" path="res://sprites/rock4.png" id="7_4mrxx"]
 [ext_resource type="Texture2D" uid="uid://bvy4ih0rn13j6" path="res://sprites/rock2.png" id="7_w7kh3"]
@@ -66,31 +67,36 @@ script = ExtResource("18_world_audio")
 scroll_offset = Vector2(17, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Layer sky" unique_id=730302192]
-position = Vector2(2249, -1850)
-scale = Vector2(0.9074, 0.9132188)
-texture = ExtResource("4_k0juu")
+position = Vector2(2382, -5930)
+scale = Vector2(8.125, 7.8164063)
+texture = ExtResource("2_2lf6f")
 
 [node name="far rocks" type="Parallax2D" parent="." unique_id=1633708868]
 
 [node name="Sprite2D" type="Sprite2D" parent="far rocks" unique_id=387326280]
-position = Vector2(2284.0002, -2005.0001)
-scale = Vector2(0.90749997, 0.76287496)
-texture = ExtResource("2_i7141")
+position = Vector2(2366.0002, -2829.5)
+scale = Vector2(3.4731107, 7.03776)
+texture = ExtResource("3_7iits")
 
 [node name="closer rocks" type="Parallax2D" parent="." unique_id=965117768]
 
 [node name="Sprite2D" type="Sprite2D" parent="closer rocks" unique_id=816992824]
-position = Vector2(2257.25, -1680.2502)
-scale = Vector2(0.90610003, 0.68118757)
-texture = ExtResource("3_4mrxx")
+position = Vector2(2391, -2825.9998)
+scale = Vector2(3.5105379, 6.1953115)
+texture = ExtResource("4_oo54l")
 
 [node name="closest rocks" type="Parallax2D" parent="." unique_id=690000481]
+
+[node name="Sprite2D" type="Sprite2D" parent="closest rocks" unique_id=290387623]
+position = Vector2(2416.5, -4890)
+scale = Vector2(8.14358, 7.3761168)
+texture = ExtResource("5_kpybi")
 
 [node name="DeathZone" type="Area2D" parent="." unique_id=247029752]
 script = ExtResource("2_rwgxs")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone" unique_id=128992577]
-position = Vector2(1696, 970.125)
+position = Vector2(1731, 682)
 shape = SubResource("RectangleShape2D_cnefl")
 
 [node name="Crystal" parent="." unique_id=1385933118 instance=ExtResource("14_o8fc1")]

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ca2v76lwa2ypt"
-path="res://.godot/imported/far rocks.png-24ad503a0f646539e829f8a4e125f5f2.ctex"
+uid="uid://bqplehvwra2jd"
+path="res://.godot/imported/1.1.png-534dde63e406ad95ae1c190dcaa5b6e2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/far rocks.png"
-dest_files=["res://.godot/imported/far rocks.png-24ad503a0f646539e829f8a4e125f5f2.ctex"]
+source_file="res://sprites/1.1.png"
+dest_files=["res://.godot/imported/1.1.png-534dde63e406ad95ae1c190dcaa5b6e2.ctex"]
 
 [params]
 

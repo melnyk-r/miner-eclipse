@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bq33to68jvl0c"
-path="res://.godot/imported/closer rocks.png-7a5dabf4b147bef72494fdb46a55d491.ctex"
+uid="uid://w1evc40h2l23"
+path="res://.godot/imported/2.png-99565eb07af2995b812606251f7abf39.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/closer rocks.png"
-dest_files=["res://.godot/imported/closer rocks.png-7a5dabf4b147bef72494fdb46a55d491.ctex"]
+source_file="res://sprites/2.png"
+dest_files=["res://.godot/imported/2.png-99565eb07af2995b812606251f7abf39.ctex"]
 
 [params]
 
