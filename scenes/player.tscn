@@ -2,22 +2,22 @@
 
 [ext_resource type="Script" uid="uid://b8rstmaw41oh8" path="res://scenes/player.gd" id="1_3vyb7"]
 [ext_resource type="SpriteFrames" uid="uid://0tvdex8ydf08" path="res://sprites/miner_frames.tres" id="2_frames"]
-[ext_resource type="AudioStream" path="res://audio/rustling-jeans-when-running-moving_2sec.mp3" id="3_run_sfx"]
+[ext_resource type="AudioStream" uid="uid://0ophefspq4xn" path="res://audio/rustling-jeans-when-running-moving_2sec.mp3" id="3_run_sfx"]
 [ext_resource type="AudioStream" uid="uid://doo4qk2d7xyu4" path="res://audio/land.wav" id="4_land_sfx"]
-[ext_resource type="AudioStream" path="res://audio/a-sharp-swish-of-cloth.mp3" id="5_climb_sfx"]
+[ext_resource type="AudioStream" uid="uid://v3salw0puwma" path="res://audio/a-sharp-swish-of-cloth.mp3" id="5_climb_sfx"]
 [ext_resource type="AudioStream" uid="uid://bdnrdh6phi6g2" path="res://audio/damage.wav" id="6_damage_sfx"]
-[ext_resource type="AudioStream" path="res://audio/crystal_bell.mp3" id="7_crystal_sfx"]
+[ext_resource type="AudioStream" uid="uid://dsyqc6nv7u5nt" path="res://audio/crystal_bell.mp3" id="7_crystal_sfx"]
 [ext_resource type="AudioStream" uid="uid://v1jheyxynrc2" path="res://audio/level_complete.wav" id="8_complete_sfx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cnefl"]
-size = Vector2(46, 109)
+size = Vector2(46, 127)
 
 [node name="Player" type="CharacterBody2D" unique_id=1296623671]
 script = ExtResource("1_3vyb7")
 health_bar_path = NodePath("HealthBar")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=655010968]
-position = Vector2(8, -54.5)
+position = Vector2(8, -63.5)
 shape = SubResource("RectangleShape2D_cnefl")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=487253920]
@@ -28,27 +28,27 @@ offset_right = 16.0
 offset_bottom = 24.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=125478001]
-position = Vector2(12, -68.875)
+position = Vector2(12, -86.42)
 scale = Vector2(0.26818183, 0.25950003)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 autoplay = "idle"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1348757073]
-offset = Vector2(550, -250)
+offset = Vector2(250, -150)
 zoom = Vector2(0.7, 0.7)
-limit_left = -644
-limit_top = -9999997
-limit_right = 3936
-limit_bottom = 10000003
+limit_left = -254
+limit_top = -1488
+limit_right = 8200
+limit_bottom = 1050
 position_smoothing_enabled = true
 position_smoothing_speed = 7.0
 
 [node name="HealthBar" type="ProgressBar" parent="." unique_id=377155235]
-offset_left = -49.0
-offset_top = -150.0
-offset_right = 301.0
-offset_bottom = -123.0
+offset_left = -46.0
+offset_top = -164.0
+offset_right = 304.0
+offset_bottom = -137.0
 scale = Vector2(0.3, 0.3)
 step = 5.0
 value = 100.0

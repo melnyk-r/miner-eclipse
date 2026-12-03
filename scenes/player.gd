@@ -2,21 +2,18 @@ extends CharacterBody2D
 
 const HORIZONTAL_ROPE_HANG_OFFSET := 131.0
 const HORIZONTAL_ROPE_EDGE_MARGIN := 16.0
-const HORIZONTAL_ROPE_SPRITE_OFFSET := Vector2(0.0, 40.0)
+const HORIZONTAL_ROPE_SPRITE_OFFSET := Vector2(0.0, 72.0)
 const HORIZONTAL_ROPE_KEY_SHADER = preload("res://scripts/horizontal_rope_key.gdshader")
 
 # Кристали
 var collected_crystals: int = 0
+var total_crystals: int = 0
 
-# Шляхи до секцій кристалів (перетягніть їх у відповідні поля в Інспекторі)
-@export var sec1_path: NodePath
-@export var sec2_path: NodePath
-@export var sec3_path: NodePath
+# Шлях до зворотного лічильника кристалів
+@export var crystals_remaining_path: NodePath
 @export var level_complete_label_path: NodePath
 
-@onready var sec1: ProgressBar = get_node_or_null(sec1_path)
-@onready var sec2: ProgressBar = get_node_or_null(sec2_path)
-@onready var sec3: ProgressBar = get_node_or_null(sec3_path)
+@onready var crystals_remaining_label: Label = get_node_or_null(crystals_remaining_path)
 @onready var level_complete_label: TextureRect = get_node_or_null(level_complete_label_path)
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var run_sfx: AudioStreamPlayer = $RunSfx
@@ -46,8 +43,8 @@ var is_jumping: bool = false
 var wall_climb_paused: bool = false
 var run_sfx_active: bool = false
 var climb_sfx_active: bool = false
+var horizontal_ropes: Array[StaticBody2D] = []
 var horizontal_rope: StaticBody2D
-var horizontal_rope_shape: CollisionShape2D
 var horizontal_rope_material: ShaderMaterial
 var hanging_from_rope: bool = false
 var default_sprite_position: Vector2
@@ -61,16 +58,17 @@ func _ready() -> void:
 	_bind_movement_key("rope_grab", KEY_E)
 	if _playstation_controls_enabled():
 		_bind_playstation_controls()
-	horizontal_rope = get_tree().get_first_node_in_group("horizontal_rope") as StaticBody2D
-	if horizontal_rope:
-		horizontal_rope_shape = horizontal_rope.get_node_or_null("CollisionShape2D") as CollisionShape2D
-		add_collision_exception_with(horizontal_rope)
 	horizontal_rope_material = ShaderMaterial.new()
 	horizontal_rope_material.shader = HORIZONTAL_ROPE_KEY_SHADER
 	current_health = max_health
 	run_sfx.finished.connect(_on_run_sfx_finished)
 	climb_sfx.finished.connect(_on_climb_sfx_finished)
 	update_health_bar()
+	call_deferred("_initialize_crystal_counter")
+
+func _initialize_crystal_counter() -> void:
+	total_crystals = get_tree().get_nodes_in_group("crystals").size()
+	update_crystal_ui()
 
 func _bind_movement_key(action_name: String, keycode: Key) -> void:
 	if not InputMap.has_action(action_name):
@@ -112,17 +110,23 @@ func _bind_joy_axis(action_name: String, axis: JoyAxis, axis_value: float) -> vo
 	InputMap.action_add_event(action_name, event)
 
 func _physics_process(delta: float) -> void:
+	_register_horizontal_ropes()
+	if hanging_from_rope and not is_instance_valid(horizontal_rope):
+		hanging_from_rope = false
 	var landed_from_jump := is_jumping
 	var direction := Input.get_axis("move_left", "move_right")
 	var climbing_up_input := Input.is_action_pressed("climb_up")
 	var climbing_down_input := Input.is_action_pressed("climb_down")
 	var rope_button_pressed := Input.is_action_just_pressed("rope_grab")
-	if not hanging_from_rope and rope_button_pressed and _can_grab_horizontal_rope():
-		hanging_from_rope = true
-		global_position.y = _horizontal_rope_bounds().position.y + HORIZONTAL_ROPE_HANG_OFFSET
-		velocity = Vector2.ZERO
-		was_airborne = false
-		is_jumping = false
+	if not hanging_from_rope and rope_button_pressed:
+		var nearby_rope := _find_nearby_horizontal_rope()
+		if nearby_rope:
+			horizontal_rope = nearby_rope
+			hanging_from_rope = true
+			global_position.y = _horizontal_rope_bounds(horizontal_rope).position.y + HORIZONTAL_ROPE_HANG_OFFSET
+			velocity = Vector2.ZERO
+			was_airborne = false
+			is_jumping = false
 	elif hanging_from_rope and (rope_button_pressed or climbing_down_input or Input.is_action_just_pressed("ui_accept")):
 		hanging_from_rope = false
 		velocity.y = jump_velocity * 0.65 if Input.is_action_just_pressed("ui_accept") else 0.0
@@ -139,7 +143,7 @@ func _physics_process(delta: float) -> void:
 
 	# 1. Rope movement, wall climbing, and gravity
 	if hanging_from_rope:
-		var rope_bounds := _horizontal_rope_bounds()
+		var rope_bounds := _horizontal_rope_bounds(horizontal_rope)
 		global_position.y = rope_bounds.position.y + HORIZONTAL_ROPE_HANG_OFFSET
 		global_position.x = clampf(global_position.x, rope_bounds.position.x + HORIZONTAL_ROPE_EDGE_MARGIN, rope_bounds.end.x - HORIZONTAL_ROPE_EDGE_MARGIN)
 		velocity.x = direction * speed * 0.75
@@ -253,20 +257,41 @@ func _on_climb_sfx_finished() -> void:
 	if climb_sfx_active:
 		climb_sfx.play()
 
-func _horizontal_rope_bounds() -> Rect2:
-	if horizontal_rope_shape == null or not horizontal_rope_shape.shape is RectangleShape2D:
-		return Rect2()
-	var rectangle := horizontal_rope_shape.shape as RectangleShape2D
-	var scaled_size := rectangle.size * horizontal_rope_shape.global_scale.abs()
-	return Rect2(horizontal_rope_shape.global_position - scaled_size * 0.5, scaled_size)
+# Нову мотузку можна додати як StaticBody2D до групи horizontal_rope
+# з дочірнім CollisionShape2D прямокутної форми.
+func _register_horizontal_ropes() -> void:
+	for node in get_tree().get_nodes_in_group("horizontal_rope"):
+		if not node is StaticBody2D:
+			continue
+		var rope := node as StaticBody2D
+		if horizontal_ropes.has(rope):
+			continue
+		horizontal_ropes.append(rope)
+		add_collision_exception_with(rope)
 
-func _can_grab_horizontal_rope() -> bool:
-	var rope_bounds := _horizontal_rope_bounds()
-	if rope_bounds.size.x <= 0.0:
-		return false
-	var within_rope_x := global_position.x >= rope_bounds.position.x - HORIZONTAL_ROPE_EDGE_MARGIN and global_position.x <= rope_bounds.end.x + HORIZONTAL_ROPE_EDGE_MARGIN
-	var hanging_y := rope_bounds.position.y + HORIZONTAL_ROPE_HANG_OFFSET
-	return within_rope_x and absf(global_position.y - hanging_y) <= 180.0
+func _horizontal_rope_bounds(rope: StaticBody2D) -> Rect2:
+	if not is_instance_valid(rope):
+		return Rect2()
+	var rope_shape := rope.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if rope_shape == null or not rope_shape.shape is RectangleShape2D:
+		return Rect2()
+	var rectangle := rope_shape.shape as RectangleShape2D
+	var scaled_size := rectangle.size * rope_shape.global_scale.abs()
+	return Rect2(rope_shape.global_position - scaled_size * 0.5, scaled_size)
+
+func _find_nearby_horizontal_rope() -> StaticBody2D:
+	var nearest_rope: StaticBody2D
+	var nearest_vertical_distance := INF
+	for rope in horizontal_ropes:
+		var rope_bounds := _horizontal_rope_bounds(rope)
+		if rope_bounds.size.x <= 0.0:
+			continue
+		var within_rope_x := global_position.x >= rope_bounds.position.x - HORIZONTAL_ROPE_EDGE_MARGIN and global_position.x <= rope_bounds.end.x + HORIZONTAL_ROPE_EDGE_MARGIN
+		var vertical_distance := absf(global_position.y - (rope_bounds.position.y + HORIZONTAL_ROPE_HANG_OFFSET))
+		if within_rope_x and vertical_distance <= 180.0 and vertical_distance < nearest_vertical_distance:
+			nearest_rope = rope
+			nearest_vertical_distance = vertical_distance
+	return nearest_rope
 
 func _is_facing_wall() -> bool:
 	var wall_normal_x := get_wall_normal().x
@@ -340,7 +365,7 @@ func add_crystal() -> void:
 	collected_crystals += 1
 	print("Кристал зібрано! Всього: ", collected_crystals)
 	update_crystal_ui()
-	if get_tree().get_nodes_in_group("crystals").is_empty():
+	if collected_crystals >= total_crystals:
 		show_level_complete()
 
 func show_level_complete() -> void:
@@ -355,9 +380,6 @@ func show_level_complete() -> void:
 	tween.tween_property(level_complete_label, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func update_crystal_ui() -> void:
-	if sec1:
-		sec1.value = 1 if collected_crystals >= 1 else 0
-	if sec2:
-		sec2.value = 1 if collected_crystals >= 2 else 0
-	if sec3:
-		sec3.value = 1 if collected_crystals >= 3 else 0
+	if crystals_remaining_label:
+		var remaining := maxi(total_crystals - collected_crystals, 0)
+		crystals_remaining_label.text = "%d ×" % remaining

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0lfsedkupudr"
-path="res://.godot/imported/rock3.png-73c540bdc7cdc29ddbe04ffba5d45171.ctex"
+uid="uid://dfgep13qq0kio"
+path="res://.godot/imported/ground3.png-2ce1999ba6c908fbcba42a49c6349c3c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/rock3.png"
-dest_files=["res://.godot/imported/rock3.png-73c540bdc7cdc29ddbe04ffba5d45171.ctex"]
+source_file="res://sprites/ground3.png"
+dest_files=["res://.godot/imported/ground3.png-2ce1999ba6c908fbcba42a49c6349c3c.ctex"]
 
 [params]
 

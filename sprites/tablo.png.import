@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5e0aellxxdat"
-path="res://.godot/imported/rock4.png-545602cab40ca24a4eb3ad4aadf161cb.ctex"
+uid="uid://vuhs5o2pa7r8"
+path="res://.godot/imported/tablo.png-af7a7791d9546d28c0fe5a1163d62fb2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/rock4.png"
-dest_files=["res://.godot/imported/rock4.png-545602cab40ca24a4eb3ad4aadf161cb.ctex"]
+source_file="res://sprites/tablo.png"
+dest_files=["res://.godot/imported/tablo.png-af7a7791d9546d28c0fe5a1163d62fb2.ctex"]
 
 [params]
 
